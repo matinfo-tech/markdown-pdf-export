@@ -3,7 +3,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { data as product } from "../data/product.data.mts";
 import { PX_PER_MM, pageSize, sheetDocument, type SheetOptions } from "../lib/sheet";
+import { useI18n } from "../lib/i18n";
 
+const { t } = useI18n();
 const props = defineProps<{ options: SheetOptions; label?: string }>();
 
 const box = ref<HTMLElement | null>(null);
@@ -46,7 +48,7 @@ onBeforeUnmount(() => {
       <iframe
         v-if="scale"
         :srcdoc="doc"
-        :title="label ?? 'Page preview'"
+        :title="label ?? t('sheet.title')"
         tabindex="-1"
         :style="{
           width: `${size[0] * PX_PER_MM}px`,

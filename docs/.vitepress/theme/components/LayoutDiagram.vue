@@ -3,7 +3,9 @@
 import { computed } from "vue";
 import { data as product } from "../data/product.data.mts";
 import Sheet from "./Sheet.vue";
+import { useI18n } from "../lib/i18n";
 
+const { t } = useI18n();
 const props = defineProps<{ template: string }>();
 
 const mm = (v: unknown, d: number) => {
@@ -27,7 +29,7 @@ const options = computed(() => {
 
 <template>
   <div class="layout-diagram">
-    <Sheet :options="options" :label="`Page with the ${template} template`" />
+    <Sheet :options="options" :label="t('diagram.label', { template })" />
   </div>
 </template>
 

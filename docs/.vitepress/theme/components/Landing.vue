@@ -5,8 +5,12 @@ import { computed, ref } from "vue";
 import { withBase } from "vitepress";
 import { data as product } from "../data/product.data.mts";
 import { frontMatter, render } from "../lib/markdown";
+import { useI18n } from "../lib/i18n";
 import Sheet from "./Sheet.vue";
 import CopyCommand from "./CopyCommand.vue";
+import Rich from "./Rich.vue";
+
+const { t, say, to } = useI18n();
 
 const SOURCE = `---
 title: Quarterly report
@@ -40,24 +44,24 @@ const options = computed(() => ({
     height: "12mm", padding: "0 15mm", font_size: "9px", border_bottom: "1px solid #c9d1d9",
     left_text: "{title}", right_text: "{date}",
   },
-  footer: { height: "12mm", padding: "0 15mm", font_size: "9px", center_text: "Page {page} of {pages}" },
+  footer: { height: "12mm", padding: "0 15mm", font_size: "9px", center_text: say("Page {page} of {pages}") },
   margin: { top: 22, bottom: 20 },
   meta: { title: parsed.value.meta.title || "Document", pages: 9 },
 }));
 
 // Same order as the banner, then the other editors. `mono` logos are drawn
 // as a mask in the text colour so they work on light and dark pages.
-const EDITORS = [
+const EDITORS = computed(() => [
   { name: "VS Code", href: "/editors#vscode", logo: "vs-code" },
   { name: "Copilot", href: "/editors#copilot-cli", logo: "copilot", mono: true },
   { name: "Cursor", href: "/editors#cursor", logo: "cursor", mono: true },
-  { name: "Terminal", href: "/editors#terminal", logo: "terminal", mono: true },
-  { name: "MCP client", href: "/advanced/assistant-tools", logo: "mcp", mono: true },
+  { name: t("home.where.terminal"), href: "/editors#terminal", logo: "terminal", mono: true },
+  { name: t("home.where.mcp"), href: "/advanced/assistant-tools", logo: "mcp", mono: true },
   { name: "Claude", href: "/editors#claude-code", logo: "claude" },
   { name: "Zed", href: "/editors#zed", logo: "zed", mono: true },
   { name: "JetBrains", href: "/editors#other", logo: "jetbrains" },
   { name: "Vim", href: "/editors#other", logo: "vim" },
-];
+]);
 const logoSrc = (logo: string) => withBase(`/img/editor-logo/${logo}.svg`);
 
 // The two editor extensions, side by side below the editor tiles.
@@ -72,31 +76,32 @@ const CURSOR_INSTALL_URL = "cursor://anysphere.cursor-deeplink/mcp/install?name=
   <div class="landing">
     <section class="hero">
       <div>
-        <h1>Write Markdown.<br />Get a page worth sending.</h1>
-        <p class="lead">
-          Turn any Markdown file into a clean PDF with your header, footer, page numbers and logo.
-          Pick the look once, then export from your editor, your AI assistant or the terminal.
-        </p>
+        <h1>{{ t("home.title.1") }}<br />{{ t("home.title.2") }}</h1>
+        <p class="lead">{{ t("home.lead") }}</p>
         <CopyCommand size="large" />
         <p class="hint">
-          Paste this in a terminal. It opens Studio in your browser, where you design your pages on
-          the real PDF. <a :href="withBase('/start')">First time? Three short steps.</a>
+          <Rich :text="t('home.hint.studio')">
+            <template #1="{ text }"><a :href="to('/start')">{{ text }}</a></template>
+          </Rich>
         </p>
         <p class="hint">
-          Using VS Code? Install the extension from the
-          <a :href="VSCODE_URL" target="_blank" rel="noopener">Marketplace</a> or
-          <a :href="OPEN_VSX_URL" target="_blank" rel="noopener">Open VSX</a>: no terminal, no Node.js.
+          <Rich :text="t('home.hint.vscode')">
+            <template #1="{ text }"><a :href="VSCODE_URL" target="_blank" rel="noopener">{{ text }}</a></template>
+            <template #2="{ text }"><a :href="OPEN_VSX_URL" target="_blank" rel="noopener">{{ text }}</a></template>
+          </Rich>
         </p>
         <p class="hint">
-          Using Cursor? <a :href="CURSOR_INSTALL_URL">Add the tools to its chat</a> in one click, then
-          ask <i>Export this file to PDF</i>.
+          <Rich :text="t('home.hint.cursor')">
+            <template #1="{ text }"><a :href="CURSOR_INSTALL_URL">{{ text }}</a></template>
+            <template #2="{ text }"><i>{{ text }}</i></template>
+          </Rich>
         </p>
-        <label class="try" for="demo-source">Or try it here: edit the text, pick a style.</label>
+        <label class="try" for="demo-source">{{ t("home.try") }}</label>
         <textarea id="demo-source" v-model="text" spellcheck="false" rows="12" />
       </div>
       <div>
-        <Sheet :options="options" label="Preview of the page" />
-        <div class="looks" role="radiogroup" aria-label="Page style">
+        <Sheet :options="options" :label="t('sheet.label')" />
+        <div class="looks" role="radiogroup" :aria-label="say('Page style')">
           <button
             v-for="l in product.looks"
             :key="l.id"
@@ -104,33 +109,33 @@ const CURSOR_INSTALL_URL = "cursor://anysphere.cursor-deeplink/mcp/install?name=
             role="radio"
             :aria-checked="look === l.id"
             :class="{ on: look === l.id }"
-            :title="l.description"
+            :title="say(l.description)"
             @click="look = l.id"
           >
-            {{ l.label }}
+            {{ say(l.label) }}
           </button>
         </div>
         <p class="note">
-          Drawn by your browser.
-          <a :href="withBase(`/samples/${look}.pdf`)" target="_blank" rel="noopener">Open the real PDF made with {{ product.looks.find((l) => l.id === look)?.label }}</a>
+          {{ t("home.note") }}
+          <a :href="withBase(`/samples/${look}.pdf`)" target="_blank" rel="noopener">{{ t("home.realPdf", { look: say(product.looks.find((l) => l.id === look)?.label ?? "") }) }}</a>
         </p>
       </div>
     </section>
 
     <section class="band">
-      <h2>Three steps</h2>
+      <h2>{{ t("home.steps") }}</h2>
       <ol class="steps">
-        <li><b>Open Studio</b><span>One line in a terminal. Nothing to install first except Node.js.</span></li>
-        <li><b>Pick your look</b><span>Page style, fonts, header and footer, logo. You see the real PDF as you click.</span></li>
-        <li><b>Export</b><span>From your editor, by asking your AI assistant, or from the terminal. Every export uses your look.</span></li>
+        <li><b>{{ t("home.step.1.title") }}</b><span>{{ t("home.step.1.text") }}</span></li>
+        <li><b>{{ t("home.step.2.title") }}</b><span>{{ t("home.step.2.text") }}</span></li>
+        <li><b>{{ t("home.step.3.title") }}</b><span>{{ t("home.step.3.text") }}</span></li>
       </ol>
     </section>
 
     <section class="band">
-      <h2>Works where you write</h2>
+      <h2>{{ t("home.where") }}</h2>
       <ul class="where">
         <li v-for="e in EDITORS" :key="e.name">
-          <a :href="withBase(e.href)">
+          <a :href="to(e.href)">
             <span
               v-if="e.mono"
               class="logo mono"
@@ -145,8 +150,8 @@ const CURSOR_INSTALL_URL = "cursor://anysphere.cursor-deeplink/mcp/install?name=
     </section>
 
     <section class="band">
-      <h2>Made for your editor</h2>
-      <p class="lead">Two extensions do the setup for you. Same settings file, same PDFs.</p>
+      <h2>{{ t("home.exts") }}</h2>
+      <p class="lead">{{ t("home.exts.lead") }}</p>
       <div class="exts">
         <article class="ext vscode">
           <header>
@@ -156,18 +161,27 @@ const CURSOR_INSTALL_URL = "cursor://anysphere.cursor-deeplink/mcp/install?name=
               <span class="badge">Marketplace · Open VSX</span>
             </div>
           </header>
-          <p class="pitch">The real PDF beside your Markdown, as you type.</p>
+          <p class="pitch">{{ t("home.vscode.pitch") }}</p>
           <ul class="ticks">
-            <li>PDF preview to the side, drawn again as you type</li>
-            <li><b>Design pages</b>: Studio inside the editor</li>
-            <li>Export in one click, or <kbd>⌘K</kbd> <kbd>⌘E</kbd> in VS Code</li>
-            <li>No Node.js needed; Copilot tools in VS Code</li>
+            <li>{{ t("home.vscode.tick.1") }}</li>
+            <li>
+              <Rich :text="t('home.vscode.tick.2')">
+                <template #1="{ text }"><b>{{ text }}</b></template>
+              </Rich>
+            </li>
+            <li>
+              <Rich :text="t('home.vscode.tick.3')">
+                <template #1="{ text }"><kbd>{{ text }}</kbd></template>
+                <template #2="{ text }"><kbd>{{ text }}</kbd></template>
+              </Rich>
+            </li>
+            <li>{{ t("home.vscode.tick.4") }}</li>
           </ul>
           <div class="actions">
-            <a class="btn primary" :href="VSCODE_URL" target="_blank" rel="noopener">Install from the Marketplace</a>
-            <a class="btn" :href="OPEN_VSX_URL" target="_blank" rel="noopener">Open VSX (Cursor)</a>
+            <a class="btn primary" :href="VSCODE_URL" target="_blank" rel="noopener">{{ t("home.vscode.install") }}</a>
+            <a class="btn" :href="OPEN_VSX_URL" target="_blank" rel="noopener">{{ t("home.vscode.openVsx") }}</a>
           </div>
-          <a class="details" :href="withBase('/editors#vscode')">What it does, and the setup without it</a>
+          <a class="details" :href="to('/editors#vscode')">{{ t("home.vscode.details") }}</a>
         </article>
 
         <article class="ext zed">
@@ -175,34 +189,49 @@ const CURSOR_INSTALL_URL = "cursor://anysphere.cursor-deeplink/mcp/install?name=
             <span class="ext-logo mono" :style="{ '--logo': `url(${logoSrc('zed')})` }" aria-hidden="true" />
             <div>
               <h3>Zed</h3>
-              <span class="badge">Dev extension · GitHub</span>
+              <span class="badge">{{ t("home.zed.badge") }}</span>
             </div>
           </header>
-          <p class="pitch">Ask the Agent, get the PDF.</p>
+          <p class="pitch">{{ t("home.zed.pitch") }}</p>
           <ul class="ticks">
-            <li>Ask <i>Export this file to PDF</i> in the Agent panel</li>
-            <li>Ask it to <i>open Studio</i> and design your pages</li>
-            <li>Zed fetches and updates the exporter: no Node.js to install</li>
-            <li>Optional <kbd>⌘K</kbd> <kbd>⌘E</kbd> shortcut, no AI needed</li>
+            <li>
+              <Rich :text="t('home.zed.tick.1')">
+                <template #1="{ text }"><i>{{ text }}</i></template>
+              </Rich>
+            </li>
+            <li>
+              <Rich :text="t('home.zed.tick.2')">
+                <template #1="{ text }"><i>{{ text }}</i></template>
+              </Rich>
+            </li>
+            <li>{{ t("home.zed.tick.3") }}</li>
+            <li>
+              <Rich :text="t('home.zed.tick.4')">
+                <template #1="{ text }"><kbd>{{ text }}</kbd></template>
+                <template #2="{ text }"><kbd>{{ text }}</kbd></template>
+              </Rich>
+            </li>
           </ul>
           <div class="actions">
-            <a class="btn primary" :href="ZED_URL" target="_blank" rel="noopener">Get it on GitHub</a>
-            <a class="btn" :href="withBase('/editors#zed')">How to install</a>
+            <a class="btn primary" :href="ZED_URL" target="_blank" rel="noopener">{{ t("home.zed.get") }}</a>
+            <a class="btn" :href="to('/editors#zed')">{{ t("home.zed.install") }}</a>
           </div>
-          <p class="details">Not in Zed's extension list yet: it installs as a dev extension.</p>
+          <p class="details">{{ t("home.zed.details") }}</p>
         </article>
       </div>
     </section>
 
     <section class="band">
-      <h2>No terminal at hand?</h2>
+      <h2>{{ t("home.online") }}</h2>
       <p class="lead">
-        <a :href="withBase('/online')">Design your pages online</a> and download the settings file.
-        Same choices as Studio, nothing to install.
+        <Rich :text="t('home.online.lead')">
+          <template #1="{ text }"><a :href="to('/online')">{{ text }}</a></template>
+        </Rich>
       </p>
       <p class="more">
-        Need more control? Settings, per-document options, custom CSS:
-        <a :href="withBase('/advanced/')">Advanced</a>.
+        <Rich :text="t('home.online.more')">
+          <template #1="{ text }"><a :href="to('/advanced/')">{{ text }}</a></template>
+        </Rich>
       </p>
     </section>
   </div>

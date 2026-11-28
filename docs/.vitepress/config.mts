@@ -1,16 +1,42 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vitepress";
+import { defineConfig, type DefaultTheme, type LocaleConfig } from "vitepress";
+import type { Words } from "./locales/words.mts";
+import en from "./locales/en.mts";
+import fr from "./locales/fr.mts";
+import de from "./locales/de.mts";
+import es from "./locales/es.mts";
 
 const BASE = "/";
 const SITE = "https://markdown-pdf.matinfo.tech/";
-const DESCRIPTION = "Turn Markdown into a PDF worth sending, with your header, footer, page numbers and logo.";
+
+// English sits at the site root; every other language under its own folder (docs/fr/...).
+const LANGS: Record<string, Words> = { root: en, fr, de, es };
+
+/** The path prefix of a language: "" for English, "/fr" for French. */
+function prefixOf(key: string): string {
+  return key === "root" ? "" : `/${key}`;
+}
+
+/** The language of a page and its path inside that language: "fr/start.md" → fr, "start.md". */
+function splitLocale(relativePath: string): { key: string; path: string } {
+  const first = relativePath.split("/")[0];
+  if (first !== "root" && first in LANGS) return { key: first, path: relativePath.slice(first.length + 1) };
+  return { key: "root", path: relativePath };
+}
 
 export default defineConfig({
   title: "Markdown PDF Export",
-  description: DESCRIPTION,
+  description: en.description,
   base: BASE,
   appearance: "dark",
   cleanUrls: true,
+
+  locales: Object.fromEntries(
+    Object.entries(LANGS).map(([key, words]) => [
+      key,
+      { label: words.label, lang: words.lang, description: words.description, themeConfig: themeConfigFor(key, words) },
+    ]),
+  ) as LocaleConfig<DefaultTheme.Config>,
 
   head: [
     ["link", { rel: "icon", type: "image/png", href: `${BASE}logo.png` }],
@@ -27,22 +53,32 @@ export default defineConfig({
 
   sitemap: { hostname: SITE },
 
-  // Per-page title and description for link previews and search results.
+  // Per-page title and description for link previews and search results, and the same page in
+  // the other languages for search engines.
   transformHead({ pageData }) {
+    const { key, path } = splitLocale(pageData.relativePath);
     const title = pageData.frontmatter.title ?? pageData.title;
-    const description = pageData.frontmatter.description ?? pageData.description ?? DESCRIPTION;
-    const url = SITE + pageData.relativePath.replace(/(index)?\.md$/, "");
-    return [
+    const description = pageData.frontmatter.description ?? pageData.description ?? LANGS[key].description;
+    const route = path.replace(/(index)?\.md$/, "");
+    const urlIn = (lang: string) => SITE + (lang === "root" ? "" : `${lang}/`) + route;
+    const head: [string, Record<string, string>][] = [
       ["meta", { property: "og:title", content: title ? `${title} | Markdown PDF Export` : "Markdown PDF Export" }],
       ["meta", { property: "og:description", content: description }],
-      ["meta", { property: "og:url", content: url }],
-      ["link", { rel: "canonical", href: url }],
+      ["meta", { property: "og:url", content: urlIn(key) }],
+      ["link", { rel: "canonical", href: urlIn(key) }],
     ];
+    if (!pageData.isNotFound) {
+      for (const [lang, words] of Object.entries(LANGS)) {
+        head.push(["link", { rel: "alternate", hreflang: words.lang.split("-")[0], href: urlIn(lang) }]);
+      }
+      head.push(["link", { rel: "alternate", hreflang: "x-default", href: urlIn("root") }]);
+    }
+    return head;
   },
 
   // Main pages: one quiet column, no sidebar. Advanced and reference keep the docs layout.
   transformPageData(page) {
-    const detailed = /^(advanced|reference)\//.test(page.relativePath);
+    const detailed = /^(advanced|reference)\//.test(splitLocale(page.relativePath).path);
     if (!detailed && page.frontmatter.layout !== "page") {
       page.frontmatter.sidebar ??= false;
       page.frontmatter.aside ??= false;
@@ -59,61 +95,83 @@ export default defineConfig({
     logo: "/logo.png",
     siteTitle: "Markdown PDF",
 
-    nav: [
-      { text: "Get started", link: "/start" },
-      { text: "Studio", link: "/studio" },
-      { text: "Your editor", link: "/editors" },
-      { text: "Design online", link: "/online" },
-      { text: "Help", link: "/help" },
-      { text: "Advanced", link: "/advanced/", activeMatch: "^/(advanced|reference)/" },
-    ],
-
-    sidebar: {
-      "/advanced/": sidebarAdvanced(),
-      "/reference/": sidebarAdvanced(),
-    },
-
     socialLinks: [{ icon: "github", link: "https://github.com/matinfo-tech/markdown-pdf-export" }],
 
-    footer: { message: "Released under the MIT License." },
-
-    search: { provider: "local" },
-
-    editLink: {
-      pattern: "https://github.com/matinfo-tech/markdown-pdf-export/edit/main/docs/:path",
-      text: "Improve this page on GitHub",
+    search: {
+      provider: "local",
+      options: {
+        locales: Object.fromEntries(Object.entries(LANGS).map(([key, words]) => [key, { translations: words.search }])),
+      },
     },
   },
 });
 
-function sidebarAdvanced() {
+function themeConfigFor(key: string, words: Words): DefaultTheme.Config {
+  const p = prefixOf(key);
+  const nav = words.nav;
+  return {
+    nav: [
+      { text: nav.start, link: `${p}/start` },
+      { text: nav.studio, link: `${p}/studio` },
+      { text: nav.editors, link: `${p}/editors` },
+      { text: nav.online, link: `${p}/online` },
+      { text: nav.help, link: `${p}/help` },
+      { text: nav.advanced, link: `${p}/advanced/`, activeMatch: `^${p}/(advanced|reference)/` },
+    ],
+
+    sidebar: {
+      [`${p}/advanced/`]: sidebarAdvanced(p, words.sidebar),
+      [`${p}/reference/`]: sidebarAdvanced(p, words.sidebar),
+    },
+
+    footer: { message: words.footer },
+
+    editLink: {
+      pattern: "https://github.com/matinfo-tech/markdown-pdf-export/edit/main/docs/:path",
+      text: words.editLink,
+    },
+
+    outline: { label: words.theme.outline },
+    docFooter: { prev: words.theme.prev, next: words.theme.next },
+    darkModeSwitchLabel: words.theme.darkModeSwitchLabel,
+    lightModeSwitchTitle: words.theme.lightModeSwitchTitle,
+    darkModeSwitchTitle: words.theme.darkModeSwitchTitle,
+    sidebarMenuLabel: words.theme.sidebarMenuLabel,
+    returnToTopLabel: words.theme.returnToTopLabel,
+    langMenuLabel: words.theme.langMenuLabel,
+    skipToContentLabel: words.theme.skipToContentLabel,
+    notFound: words.theme.notFound,
+  };
+}
+
+function sidebarAdvanced(p: string, s: Words["sidebar"]): DefaultTheme.SidebarItem[] {
   return [
     {
-      text: "Advanced",
+      text: s.advanced,
       items: [
-        { text: "Overview", link: "/advanced/" },
-        { text: "Settings file", link: "/advanced/settings-file" },
-        { text: "Per-document options", link: "/advanced/per-document" },
-        { text: "Header and footer", link: "/advanced/header-footer" },
-        { text: "Styles, fonts and code", link: "/advanced/styling" },
-        { text: "Maths, contents, emoji", link: "/advanced/content" },
-        { text: "Recipes", link: "/advanced/recipes" },
+        { text: s.overview, link: `${p}/advanced/` },
+        { text: s.settingsFile, link: `${p}/advanced/settings-file` },
+        { text: s.perDocument, link: `${p}/advanced/per-document` },
+        { text: s.headerFooter, link: `${p}/advanced/header-footer` },
+        { text: s.styling, link: `${p}/advanced/styling` },
+        { text: s.content, link: `${p}/advanced/content` },
+        { text: s.recipes, link: `${p}/advanced/recipes` },
       ],
     },
     {
-      text: "Tools",
+      text: s.tools,
       items: [
-        { text: "Command line", link: "/advanced/cli" },
-        { text: "AI assistant tools (MCP)", link: "/advanced/assistant-tools" },
-        { text: "Browser", link: "/advanced/browser" },
+        { text: s.cli, link: `${p}/advanced/cli` },
+        { text: s.assistantTools, link: `${p}/advanced/assistant-tools` },
+        { text: s.browser, link: `${p}/advanced/browser` },
       ],
     },
     {
-      text: "Reference",
+      text: s.reference,
       items: [
-        { text: "All settings", link: "/reference/settings" },
-        { text: "Placeholders and dates", link: "/reference/placeholders" },
-        { text: "Structured header and footer", link: "/reference/header-footer" },
+        { text: s.settings, link: `${p}/reference/settings` },
+        { text: s.placeholders, link: `${p}/reference/placeholders` },
+        { text: s.structured, link: `${p}/reference/header-footer` },
       ],
     },
   ];
