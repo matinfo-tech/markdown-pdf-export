@@ -103,6 +103,25 @@ extensions build on this package:
 cd docs && bun install && bun run dev
 ```
 
+The site is in English, French, German and Spanish. English pages sit at the root of `docs/`;
+each other language has the same pages under `docs/<lang>/`. When you change an English page,
+make the same change in each language, or at least keep its headings and links in step:
+`npm test` (`lib/__tests__/docs-l10n.test.mjs`) fails if they drift.
+
+- **Headings:** a translated heading keeps the English anchor, `## Polices {#fonts}`, so links
+  and the language switch land on the same section.
+- **Links** to other pages carry the language: `/fr/advanced/content`. Files in `docs/public`
+  (`/img/`, `/samples/`, `/schema/`) are shared and keep their path.
+- **The settings reference** (`reference/settings.md`) is generated in English only; each
+  language's copy includes it.
+- **Menus, sidebar, search box:** `docs/.vitepress/locales/<lang>.mts`.
+- **Text of the home page and the online designer:** `docs/.vitepress/theme/i18n/<lang>.json`.
+  Labels shared with Studio come from Studio's translation, `i18n/studio.fr.json`, copied from
+  the VS Code extension's `l10n/bundle.l10n.fr.json`.
+
+A new language needs a `locales/<lang>.mts` added to `LANGS` in `docs/.vitepress/config.mts`, an
+`i18n/<lang>.json` registered in `docs/.vitepress/theme/lib/i18n.ts`, and the pages.
+
 ## Releases
 
 `.github/workflows/npm-publish.yml` publishes to npm and to the MCP Registry when a tag
