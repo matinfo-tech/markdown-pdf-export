@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "../lib/i18n";
 
+const { t } = useI18n();
 const props = withDefaults(defineProps<{ command?: string; size?: "large" | "normal" }>(), {
   command: "npx -y markdown-pdf-export studio",
   size: "normal",
@@ -21,10 +23,10 @@ async function copy() {
 <template>
   <div class="copy-command" :class="size">
     <code>{{ command }}</code>
-    <button type="button" @click="copy" :aria-label="`Copy: ${command}`">
-      {{ copied ? "Copied" : "Copy" }}
+    <button type="button" @click="copy" :aria-label="t('copy.aria', { command })">
+      {{ copied ? t("copy.done") : t("copy.button") }}
     </button>
-    <span class="sr-only" aria-live="polite">{{ copied ? "Copied to the clipboard" : "" }}</span>
+    <span class="sr-only" aria-live="polite">{{ copied ? t("copy.live") : "" }}</span>
   </div>
 </template>
 

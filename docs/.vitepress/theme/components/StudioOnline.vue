@@ -4,13 +4,19 @@
 import { computed, reactive, ref } from "vue";
 import { data as product } from "../data/product.data.mts";
 import { frontMatter, render } from "../lib/markdown";
+import { useI18n, type Key } from "../lib/i18n";
 import {
-  CHIPS, FIRST_LAYOUT, LAYOUTS, MARGINS, TEXT_SIZES, ZONES,
-  draftToSettings, emptyDraft, lookDefaults, matchLayout, renderText,
+  CHIPS, FIRST_LAYOUT, MARGINS, TEXT_SIZES, ZONES,
+  draftToSettings, emptyDraft, layoutsIn, lookDefaults, matchLayout, renderText,
 } from "../../../../studio/model.mjs";
 import Sheet from "./Sheet.vue";
 import PickTabs from "./PickTabs.vue";
 import CopyCommand from "./CopyCommand.vue";
+import Rich from "./Rich.vue";
+
+const { t, say } = useI18n();
+// The starting layouts with their labels and texts in the reader's language, as in Studio.
+const layouts = computed(() => layoutsIn(say));
 
 const SCHEMA = "https://markdown-pdf.matinfo.tech/schema/settings.schema.json";
 const LOGO_PATH = "assets/logo.png";
@@ -46,7 +52,7 @@ const ctx = {
 
 const draft = reactive(emptyDraft());
 {
-  const first = LAYOUTS.find((l) => l.id === FIRST_LAYOUT)!;
+  const first = layouts.value.find((l) => l.id === FIRST_LAYOUT)!;
   draft.header = first.header();
   draft.footer = first.footer();
 }
@@ -56,7 +62,7 @@ const copied = ref(false);
 
 const settings = computed(() => draftToSettings(draft, {}, ctx));
 const json = computed(() => JSON.stringify({ $schema: SCHEMA, ...settings.value }, null, 2) + "\n");
-const layout = computed(() => matchLayout(draft));
+const layout = computed(() => matchLayout(draft, layouts.value));
 const slot = computed(() => (selected.value ? draft[selected.value.area][selected.value.zone] : null));
 const html = render(frontMatter(SAMPLE_MD).body);
 
@@ -95,7 +101,7 @@ function pickLook(id: string) {
 }
 
 function pickLayout(id: string) {
-  const l = LAYOUTS.find((x) => x.id === id)!;
+  const l = layouts.value.find((x) => x.id === id)!;
   draft.header = l.header();
   draft.footer = l.footer();
   // Online there is no file picker: a logo spot uses the default path so the sheet shows it.
@@ -104,7 +110,7 @@ function pickLayout(id: string) {
 }
 
 function spotText(s: any) {
-  if (s.kind === "image") return "Logo";
+  if (s.kind === "image") return say("Logo");
   return s.text ? renderText(s.text, SAMPLE) : "";
 }
 
@@ -142,8 +148,14 @@ async function copy() {
   }
 }
 
-const AREA_NAMES = { header: "Top", footer: "Bottom" } as const;
-const ZONE_NAMES: Record<string, string> = { left: "left", center: "middle", right: "right" };
+/** "Top left", "Bottom middle": the name of a spot of the header or footer. */
+function spotName(area: "header" | "footer", zone: string) {
+  return t("online.spot", { area: t(`online.area.${area}`), zone: t(`online.zone.${zone}` as Key) });
+}
+
+const MARGIN_LABELS: Record<string, string> = { narrow: "Narrow", normal: "Normal", wide: "Wide" };
+const SIZE_LABELS: Record<string, string> = { s: "Small", m: "Medium", l: "Large" };
+const ORIENTATIONS = [["portrait", "Portrait"], ["landscape", "Landscape"]] as const;
 const hasLogo = computed(() =>
   (["header", "footer"] as const).some((a) => ZONES.some((z) => draft[a][z].kind === "image")),
 );
@@ -151,72 +163,72 @@ const hasLogo = computed(() =>
 
 <template>
   <div class="studio-online">
-    <section class="rail" aria-label="Page design">
-      <h2>Page style</h2>
-      <div class="looks" role="radiogroup" aria-label="Page style">
+    <section class="rail" :aria-label="t('online.rail')">
+      <h2>{{ say("Page style") }}</h2>
+      <div class="looks" role="radiogroup" :aria-label="say('Page style')">
         <button
           v-for="l in product.looks" :key="l.id" type="button" role="radio"
           :aria-checked="draft.look === l.id" :class="{ on: draft.look === l.id }" @click="pickLook(l.id)"
         >
-          <b>{{ l.label }}</b><span>{{ l.description }}</span>
+          <b>{{ say(l.label) }}</b><span>{{ say(l.description) }}</span>
         </button>
       </div>
 
-      <h2>Fonts and paper</h2>
+      <h2>{{ say("Fonts and paper") }}</h2>
       <div class="fields">
-        <label for="so-font">Text font</label>
+        <label for="so-font">{{ say("Text font") }}</label>
         <select id="so-font" v-model="draft.font">
-          <option value="look">From the page style</option>
-          <option v-for="(label, id) in product.fontLabels" :key="id" :value="id">{{ label }}</option>
+          <option value="look">{{ say("From the page style") }}</option>
+          <option v-for="(label, id) in product.fontLabels" :key="id" :value="id">{{ say(label) }}</option>
         </select>
-        <label for="so-hfont">Title font</label>
+        <label for="so-hfont">{{ say("Title font") }}</label>
         <select id="so-hfont" v-model="draft.heading_font">
-          <option value="look">From the page style</option>
-          <option v-for="(label, id) in product.fontLabels" :key="id" :value="id">{{ label }}</option>
+          <option value="look">{{ say("From the page style") }}</option>
+          <option v-for="(label, id) in product.fontLabels" :key="id" :value="id">{{ say(label) }}</option>
         </select>
-        <label for="so-format">Paper</label>
+        <label for="so-format">{{ say("Paper") }}</label>
         <div class="row">
           <select id="so-format" v-model="draft.page_format">
             <option v-for="f in ['A4', 'Letter', 'Legal', 'A3', 'A5']" :key="f">{{ f }}</option>
           </select>
-          <div class="seg" role="radiogroup" aria-label="Orientation">
-            <button v-for="[v, t] in [['portrait', 'Portrait'], ['landscape', 'Landscape']]" :key="v" type="button"
+          <div class="seg" role="radiogroup" :aria-label="say('Orientation')">
+            <button v-for="[v, label] in ORIENTATIONS" :key="v" type="button"
               role="radio" :aria-checked="draft.orientation === v" :class="{ on: draft.orientation === v }"
               @click="draft.orientation = v">
               <svg class="ico" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
                 <rect v-if="v === 'portrait'" x="4" y="2" width="8" height="12" rx="1.2"/>
                 <rect v-else x="2" y="4" width="12" height="8" rx="1.2"/>
               </svg>
-              {{ t }}
+              {{ say(label) }}
             </button>
           </div>
         </div>
-        <span class="label">Margins</span>
-        <div class="seg" role="radiogroup" aria-label="Margins">
+        <span class="label">{{ say("Margins") }}</span>
+        <div class="seg" role="radiogroup" :aria-label="say('Margins')">
           <button v-for="m in Object.keys(MARGINS)" :key="m" type="button" role="radio"
             :aria-checked="draft.margin === m" :class="{ on: draft.margin === m }" @click="draft.margin = m">
-            {{ m[0].toUpperCase() + m.slice(1) }}
+            {{ say(MARGIN_LABELS[m]) }}
           </button>
         </div>
-        <label for="so-code">Code colours</label>
+        <label for="so-code">{{ say("Code colours") }}</label>
         <select id="so-code" v-model="draft.highlight">
-          <option v-for="t in product.codeThemes" :key="t.file" :value="t.file">{{ t.label }}</option>
+          <option v-for="theme in product.codeThemes" :key="theme.file" :value="theme.file">{{ say(theme.label) }}</option>
         </select>
       </div>
 
-      <h2>Header and footer</h2>
-      <div class="seg wrap" aria-label="Starting layout">
-        <button v-for="l in LAYOUTS" :key="l.id" type="button" :class="{ on: layout === l.id }"
+      <h2>{{ say("Header and footer") }}</h2>
+      <div class="seg wrap" :aria-label="say('Starting layout')">
+        <button v-for="l in layouts" :key="l.id" type="button" :class="{ on: layout === l.id }"
           :aria-pressed="layout === l.id" @click="pickLayout(l.id)">{{ l.label }}</button>
       </div>
 
-      <div class="mini" aria-label="Spots on the page. Pick one to change it.">
+      <div class="mini" :aria-label="t('online.spots')">
         <template v-for="area in (['header', 'footer'] as const)" :key="area">
           <div class="spots" :class="[area, { line: draft[area].line }]">
             <button
               v-for="z in ZONES" :key="z" type="button"
               :class="{ on: selected?.area === area && selected?.zone === z, empty: draft[area][z].kind === 'none' }"
-              :aria-label="`${AREA_NAMES[area]} ${ZONE_NAMES[z]}: ${spotText(draft[area][z]) || 'empty'}`"
+              :aria-label="t('online.spot.aria', { spot: spotName(area, z), text: spotText(draft[area][z]) || t('online.empty') })"
               @click="selected = { area, zone: z }"
             >{{ spotText(draft[area][z]) || "+" }}</button>
           </div>
@@ -225,68 +237,71 @@ const hasLogo = computed(() =>
       </div>
 
       <div v-if="slot && selected" class="editor">
-        <p class="where">{{ AREA_NAMES[selected.area] }} {{ ZONE_NAMES[selected.zone] }}</p>
+        <p class="where">{{ spotName(selected.area, selected.zone) }}</p>
         <div class="seg">
-          <button type="button" :class="{ on: slot.kind !== 'image' }" @click="setKind('text')">Text</button>
-          <button type="button" :class="{ on: slot.kind === 'image' }" @click="setKind('image')">Logo</button>
-          <button type="button" class="clear" @click="setKind('none')"><svg class="ico" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4 4.5l.6 8.1a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.6-8.1M6.7 7v4M9.3 7v4"/></svg>Clear</button>
+          <button type="button" :class="{ on: slot.kind !== 'image' }" @click="setKind('text')">{{ say("Text") }}</button>
+          <button type="button" :class="{ on: slot.kind === 'image' }" @click="setKind('image')">{{ say("Logo") }}</button>
+          <button type="button" class="clear" @click="setKind('none')"><svg class="ico" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4 4.5l.6 8.1a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.6-8.1M6.7 7v4M9.3 7v4"/></svg>{{ t("online.clear") }}</button>
         </div>
         <template v-if="slot.kind !== 'image'">
-          <input v-model="slot.text" type="text" placeholder="Type here, or pick something below"
-            aria-label="Text in this spot" @input="slot.kind = slot.text ? 'text' : 'none'" />
+          <input v-model="slot.text" type="text" :placeholder="say('Type here, or pick something below')"
+            :aria-label="t('online.spotText')" @input="slot.kind = slot.text ? 'text' : 'none'" />
           <div class="chips">
-            <button v-for="c in CHIPS" :key="c.label" type="button" class="chip" @click="insert(c.insert)">{{ c.label }}</button>
+            <button v-for="c in CHIPS" :key="c.label" type="button" class="chip" @click="insert(c.insert)">{{ say(c.label) }}</button>
           </div>
         </template>
         <template v-else>
-          <label class="label" for="so-size">Logo size</label>
+          <label class="label" for="so-size">{{ say("Logo size") }}</label>
           <input id="so-size" v-model.number="slot.size" type="range" min="50" max="200" step="5" />
         </template>
       </div>
 
       <div class="fields">
-        <span class="label">Lines</span>
+        <span class="label">{{ t("online.lines") }}</span>
         <div>
-          <label class="check"><input v-model="draft.header.line" type="checkbox" /> Line under the header</label>
-          <label class="check"><input v-model="draft.footer.line" type="checkbox" /> Line above the footer</label>
+          <label class="check"><input v-model="draft.header.line" type="checkbox" /> {{ say("Line under the header") }}</label>
+          <label class="check"><input v-model="draft.footer.line" type="checkbox" /> {{ say("Line above the footer") }}</label>
         </div>
-        <span class="label">Text size</span>
+        <span class="label">{{ t("online.textSize") }}</span>
         <div class="row">
-          <div class="seg" role="radiogroup" aria-label="Text size">
+          <div class="seg" role="radiogroup" :aria-label="t('online.textSize')">
             <button v-for="(px, k) in TEXT_SIZES" :key="k" type="button" role="radio" :aria-checked="draft.text_size === k"
-              :class="{ on: draft.text_size === k }" @click="draft.text_size = k">{{ { s: "Small", m: "Medium", l: "Large" }[k] }}</button>
+              :class="{ on: draft.text_size === k }" @click="draft.text_size = k">{{ say(SIZE_LABELS[k]) }}</button>
           </div>
-          <input v-model="draft.color" type="color" aria-label="Text colour" title="Text colour" />
+          <input v-model="draft.color" type="color" :aria-label="say('Text colour')" :title="say('Text colour')" />
         </div>
       </div>
     </section>
 
-    <section class="desk" aria-label="Preview and result">
-      <Sheet :options="sheet" label="Preview of the page" />
-      <p class="note">Drawn by your browser. Studio on your computer shows the real PDF.</p>
+    <section class="desk" :aria-label="t('online.desk')">
+      <Sheet :options="sheet" :label="t('sheet.label')" />
+      <p class="note">{{ t("online.note") }}</p>
 
       <div class="result">
-        <h2>Your settings file</h2>
+        <h2>{{ t("online.result") }}</h2>
         <div class="actions">
-          <button type="button" class="primary" @click="download"><svg class="ico" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg>Download settings.json</button>
+          <button type="button" class="primary" @click="download"><svg class="ico" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg>{{ t("online.download") }}</button>
           <button type="button" @click="copy">
             <svg v-if="copied" class="ico" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.5 3.5 3.5L13 4.5"/></svg>
             <svg v-else class="ico" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
-            {{ copied ? "Copied" : "Copy" }}
+            {{ copied ? t("copy.done") : t("copy.button") }}
           </button>
         </div>
-        <p>Use it with one command. It checks the file and puts it where every export looks for it.</p>
+        <p>{{ t("online.use") }}</p>
         <PickTabs group="os" tabs="mac:macOS,windows:Windows,linux:Linux">
           <template #mac><CopyCommand command="npx -y markdown-pdf-export init --from ~/Downloads/settings.json" /></template>
           <template #windows><CopyCommand command="npx -y markdown-pdf-export init --from $HOME\Downloads\settings.json" /></template>
           <template #linux><CopyCommand command="npx -y markdown-pdf-export init --from ~/Downloads/settings.json" /></template>
         </PickTabs>
         <p class="hint">
-          The file must be in your Downloads folder, as <code>settings.json</code>. Windows: use PowerShell.
-          Already have a settings file? Add <code>--force</code>; the old one is kept as a <code>.bak</code> copy.
+          <Rich :text="t('online.hint')">
+            <template #1="{ text }"><code>{{ text }}</code></template>
+            <template #2="{ text }"><code>{{ text }}</code></template>
+            <template #3="{ text }"><code>{{ text }}</code></template>
+          </Rich>
         </p>
         <details>
-          <summary>Or copy it by hand</summary>
+          <summary>{{ t("online.byHand") }}</summary>
           <PickTabs group="os" tabs="mac:macOS,windows:Windows,linux:Linux">
             <template #mac><code class="path">~/.config/markdown-pdf-export/settings.json</code></template>
             <template #windows><code class="path">%APPDATA%\markdown-pdf-export\settings.json</code></template>
@@ -294,10 +309,13 @@ const hasLogo = computed(() =>
           </PickTabs>
         </details>
         <p v-if="hasLogo" class="logo-note">
-          Logo: put your image in a folder named <code>assets</code> next to the file, as <code>logo.png</code>.
+          <Rich :text="t('online.logo')">
+            <template #1="{ text }"><code>{{ text }}</code></template>
+            <template #2="{ text }"><code>{{ text }}</code></template>
+          </Rich>
         </p>
         <details>
-          <summary>Show the file</summary>
+          <summary>{{ t("online.show") }}</summary>
           <pre><code>{{ json }}</code></pre>
         </details>
       </div>

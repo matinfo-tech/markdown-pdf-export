@@ -152,7 +152,7 @@ Put one of these lines where a new page should start. They all do the same:
 <hr class="page-break">
 ```
 
-Other accepted names for the classes en comments are:
+Other accepted names for the classes and comments are:
 `page`, `pagebreak`, `page_break`, `new-page`, `newpage` and
 `break-page`. 
 
