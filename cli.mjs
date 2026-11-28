@@ -51,6 +51,7 @@ import {
   editorStatus,
   launchSpec,
   pendingItems,
+  setupNote,
 } from "./lib/editor-setup.mjs";
 
 const BIN = "markdown-pdf-export";
@@ -742,6 +743,8 @@ async function setupInteractive(setups, c) {
         continue;
       }
       const what = todo.map((i) => ITEM_LABELS[i.kind]).join(" + ");
+      const note = setupNote(status[setup.id], todo);
+      if (note) out.write(`  ${c.dim(note)}\n`);
       const yes = await ask(`${c.cyan("?")} Set up ${c.bold(setup.name)} (${what})? ${c.dim("[Y/n]")} `);
       if (aborted) {
         out.write(`\n${c.yellow("Setup stopped.")}\n`);
