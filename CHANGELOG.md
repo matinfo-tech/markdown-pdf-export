@@ -6,6 +6,10 @@ All notable changes to `markdown-pdf-export`. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Studio's **Help** links open the documentation in the browser's language when the site has it: French, German or Spanish (the site is now in all three). Other languages open the English pages. Studio itself stays in English; inside an editor's panel the editor picks the language, as before.
+
 ## [2.11.0] - 2026-11-28
 
 ### Added
