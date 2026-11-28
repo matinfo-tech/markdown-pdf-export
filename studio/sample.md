@@ -48,6 +48,8 @@ $$
 r = \sqrt[3]{1.148} - 1 \approx 4.7\,\%
 $$
 
+<div class="page-break"></div>
+
 ## How a release ships
 
 ```mermaid
