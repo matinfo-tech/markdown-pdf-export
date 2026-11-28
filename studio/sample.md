@@ -59,8 +59,6 @@ flowchart LR
   B -->|no| A
 ```
 
-<div style="page-break-after: always"></div>
-
 ## Next quarter
 
 The plan for the coming months is short on purpose.
