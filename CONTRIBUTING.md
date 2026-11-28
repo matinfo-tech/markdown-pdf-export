@@ -85,12 +85,17 @@ page breaks, page numbers in headers and footers, and local images and fonts. Pl
 make PDFs with Chromium, so Firefox and Safari cannot be used. We use `playwright-core` and the
 Chrome or Edge already installed, so no browser is bundled.
 
-## Why not an editor extension
+## Editor extensions
 
-A task plus the MCP server works in any editor, with one settings file for all of them. The Zed
-extension registry no longer takes new MCP-server extensions, and its extension API cannot yet run
-an exporter. A thin extension that adds a Markdown task may follow once Zed supports tasks in
-extensions.
+A task plus the MCP server works in any editor, with one settings file for all of them. Two thin
+extensions build on this package:
+
+- [VS Code](https://github.com/matinfo-tech/vscode-markdown-pdf-export), also installed in Cursor
+  from Open VSX: live PDF preview, Studio in a panel, export, and the MCP tools for Copilot Chat. It
+  bundles this package.
+- [Zed](https://github.com/matinfo-tech/zed-markdown-pdf-export): the MCP tools for Zed's Agent. It
+  downloads this package from npm. Zed's registry no longer takes new MCP-server extensions, so it
+  installs as a dev extension.
 
 ## Docs site
 

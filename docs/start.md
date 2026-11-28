@@ -10,7 +10,8 @@ title: Get started
 ::: tip Using VS Code?
 Install the [Markdown PDF Export extension](https://marketplace.visualstudio.com/items?itemName=matinfo-tech.markdown-pdf-export) instead: no Node.js, no terminal. The PDF
 appears beside your Markdown as you type, and **Design pages** opens Studio inside the editor. It
-is also on [Open VSX](https://open-vsx.org/extension/matinfo-tech/markdown-pdf-export).
+is also on [Open VSX](https://open-vsx.org/extension/matinfo-tech/markdown-pdf-export). In Cursor it adds the preview but not the chat tools: see
+[Cursor](/editors#cursor).
 :::
 
 ## 1. Get Node.js

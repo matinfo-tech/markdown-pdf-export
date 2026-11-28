@@ -13,7 +13,8 @@ finds your editors and asks, one by one, whether to set them up:
 <CopyCommand command="npx -y markdown-pdf-export setup" />
 
 In VS Code, install the [Markdown PDF Export extension](https://marketplace.visualstudio.com/items?itemName=matinfo-tech.markdown-pdf-export) instead: the PDF beside
-your Markdown as you type, Studio in the editor, export and the Copilot tools, with no Node.js.
+your Markdown as you type, Studio in the editor, export and the Copilot tools, with no Node.js. In
+Cursor, set up the chat first, then add the extension for the preview: see the Cursor tab below.
 
 Or pick yours:
 
@@ -31,7 +32,8 @@ not even Node.js. It brings:
   top right of a Markdown file.
 - **Copilot tools:** in Copilot Chat agent mode, ask *Export this file to PDF*.
 
-It is also on [Open VSX](https://open-vsx.org/extension/matinfo-tech/markdown-pdf-export). It uses the same settings file as everything on this page.
+It is also on [Open VSX](https://open-vsx.org/extension/matinfo-tech/markdown-pdf-export), where Cursor, VSCodium and other editors built on VS Code
+find it. It uses the same settings file as everything on this page.
 
 **Without the extension**
 
@@ -108,9 +110,16 @@ Claude Desktop:
 </template>
 <template #cursor>
 
-**1. Set up, once.** Press **Add to my editor** in Studio, or do it by hand:
+**For the chat (start here).** Cursor's chat needs the tools from this package. Without them it
+tries to write its own export script. The extension below does not add them in Cursor.
 
-*For the chat.* Add to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
+**1. Set up, once.** With Cursor open, press:
+
+<p class="cursor-badge"><a href="cursor://anysphere.cursor-deeplink/mcp/install?name=markdown-pdf&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm1hcmtkb3duLXBkZi1leHBvcnQiLCJtY3AiXX0="><img class="light-only" src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Add the markdown-pdf MCP server to Cursor" height="32" /><img class="dark-only" src="https://cursor.com/deeplink/mcp-install-light.svg" alt="Add the markdown-pdf MCP server to Cursor" height="32" /></a></p>
+
+Cursor asks you to confirm, then adds the tools. If nothing happens, press **Add to my editor** in
+Studio, run `npx -y markdown-pdf-export setup cursor`, or do it by hand: add to
+`~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
 
 ```json
 {
@@ -120,12 +129,22 @@ Claude Desktop:
 }
 ```
 
-*For the export command (optional).* Use the VS Code task: Cursor reads the same `tasks.json`.
+This needs Node.js 20 or newer. Restart Cursor if the tools do not show.
 
-**2. Use it.**
+**2. Use it.** In the chat, type *Export this file to PDF*.
 
-- **Ask:** in the chat, type *Export this file to PDF*.
-- **Export:** with the task added, **Terminal → Run Task… → Markdown: Export to PDF**.
+**Add the extension for the live preview.** Search for **Markdown PDF Export** in the Extensions
+view and install it (Cursor finds it on [Open VSX](https://open-vsx.org/extension/matinfo-tech/markdown-pdf-export)). It brings:
+
+- **Open PDF Preview to the Side:** the real PDF next to your Markdown, drawn again as you type.
+- **Design pages:** Studio inside the editor, on your document.
+- **Export to PDF:** the button at the top right of a Markdown file, or right-click the file.
+  Cursor keeps <kbd>Cmd</kbd>+<kbd>K</kbd> for itself, so the VS Code shortcut does not work here.
+
+It uses the same settings file as the chat tools.
+
+*Without the extension, for the export command.* Use the VS Code task: Cursor reads the same
+`tasks.json`. Then **Terminal → Run Task… → Markdown: Export to PDF**.
 
 </template>
 <template #zed>
