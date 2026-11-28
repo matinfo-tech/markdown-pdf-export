@@ -158,8 +158,13 @@ async function main() {
       path.join(installDir, "package.json"),
       JSON.stringify({ name: "smoke-install", private: true }),
     );
+    // Install like a fresh user: an empty user .npmrc, so local settings such
+    // as allow-scripts (refused in project installs, EALLOWSCRIPTS) stay out.
+    const userConfig = path.join(work, "empty.npmrc");
+    fs.writeFileSync(userConfig, "");
     run(NPM, ["install", "--no-audit", "--no-fund", tarball], {
       cwd: installDir,
+      env: { ...process.env, npm_config_userconfig: userConfig },
     });
     const binPath = path.join(
       installDir,
