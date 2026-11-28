@@ -64,6 +64,8 @@ const logoSrc = (logo: string) => withBase(`/img/editor-logo/${logo}.svg`);
 const VSCODE_URL = "https://marketplace.visualstudio.com/items?itemName=matinfo-tech.markdown-pdf-export";
 const OPEN_VSX_URL = "https://open-vsx.org/extension/matinfo-tech/markdown-pdf-export";
 const ZED_URL = "https://github.com/matinfo-tech/zed-markdown-pdf-export";
+// Cursor's MCP install link; config is base64 of {"command":"npx","args":["-y","markdown-pdf-export","mcp"]}.
+const CURSOR_INSTALL_URL = "cursor://anysphere.cursor-deeplink/mcp/install?name=markdown-pdf&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm1hcmtkb3duLXBkZi1leHBvcnQiLCJtY3AiXX0=";
 </script>
 
 <template>
@@ -81,9 +83,13 @@ const ZED_URL = "https://github.com/matinfo-tech/zed-markdown-pdf-export";
           the real PDF. <a :href="withBase('/start')">First time? Three short steps.</a>
         </p>
         <p class="hint">
-          Using VS Code?
-          <a href="https://marketplace.visualstudio.com/items?itemName=matinfo-tech.markdown-pdf-export" target="_blank" rel="noopener">Install the extension</a>:
-          no terminal, no Node.js.
+          Using VS Code? Install the extension from the
+          <a :href="VSCODE_URL" target="_blank" rel="noopener">Marketplace</a> or
+          <a :href="OPEN_VSX_URL" target="_blank" rel="noopener">Open VSX</a>: no terminal, no Node.js.
+        </p>
+        <p class="hint">
+          Using Cursor? <a :href="CURSOR_INSTALL_URL">Add the tools to its chat</a> in one click, then
+          ask <i>Export this file to PDF</i>.
         </p>
         <label class="try" for="demo-source">Or try it here: edit the text, pick a style.</label>
         <textarea id="demo-source" v-model="text" spellcheck="false" rows="12" />
@@ -154,12 +160,12 @@ const ZED_URL = "https://github.com/matinfo-tech/zed-markdown-pdf-export";
           <ul class="ticks">
             <li>PDF preview to the side, drawn again as you type</li>
             <li><b>Design pages</b>: Studio inside the editor</li>
-            <li>Export with <kbd>⌘K</kbd> <kbd>⌘E</kbd> or one click</li>
-            <li>Copilot tools included, no Node.js needed</li>
+            <li>Export in one click, or <kbd>⌘K</kbd> <kbd>⌘E</kbd> in VS Code</li>
+            <li>No Node.js needed; Copilot tools in VS Code</li>
           </ul>
           <div class="actions">
             <a class="btn primary" :href="VSCODE_URL" target="_blank" rel="noopener">Install from the Marketplace</a>
-            <a class="btn" :href="OPEN_VSX_URL" target="_blank" rel="noopener">Open VSX</a>
+            <a class="btn" :href="OPEN_VSX_URL" target="_blank" rel="noopener">Open VSX (Cursor)</a>
           </div>
           <a class="details" :href="withBase('/editors#vscode')">What it does, and the setup without it</a>
         </article>

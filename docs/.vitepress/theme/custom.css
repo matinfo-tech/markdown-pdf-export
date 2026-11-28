@@ -331,3 +331,15 @@ h3,
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Cursor's own "Add to Cursor" badge: black on light pages, white on dark */
+.vp-doc .cursor-badge img {
+  height: 32px;
+}
+.vp-doc .cursor-badge .dark-only,
+.dark .vp-doc .cursor-badge .light-only {
+  display: none;
+}
+.dark .vp-doc .cursor-badge .dark-only {
+  display: inline;
+}
