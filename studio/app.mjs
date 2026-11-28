@@ -650,6 +650,7 @@ async function openEditors() {
       { class: "editor" },
       editor.detected ? el("p", { class: "found-note", text: `${editor.name} is on this computer.` }) : null,
       EDITOR_NOTES[editor.id] ? el("p", { class: "editor-note", text: EDITOR_NOTES[editor.id] }) : null,
+      editor.note ? el("p", { class: "editor-note", text: editor.note }) : null,
       ...editor.items.map((item, index) => {
         const result = el("div", { class: "result", role: "status" });
         const copy = copyButton(item.snippet);
@@ -794,6 +795,7 @@ function quickSetup(found) {
       toggle,
       el("label", { for: id, class: "quick-name", text: editor.name }),
       el("span", { class: "quick-what", text: what }),
+      editor.note ? el("p", { class: "quick-note", text: editor.note }) : null,
       result,
     );
     return { row, toggle, editor, todo, result };

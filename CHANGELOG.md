@@ -6,6 +6,10 @@ All notable changes to `markdown-pdf-export`. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `doctor` and `doctor --json` report the Markdown PDF Export plugin for Cursor (`plugin` on the Cursor entry, and a note next to Cursor's AI tools), and warn when the plugin and a `markdown-pdf` entry in `~/.cursor/mcp.json` are both there, since Cursor then lists the AI tools twice. `setup cursor` and Studio's **Add to my editor** say when the plugin is installed but still offer the `mcp.json` entry: Cursor keeps its copy of a plugin after uninstalling it, so the copy does not prove the plugin is on.
+
 ## [2.10.2] - 2026-11-27
 
 ### Changed

@@ -575,6 +575,7 @@ dialog .hint { margin: 0 0 6px; }
 .quick-what { color: var(--quiet); font-size: 13px; text-align: right; }
 .quick-row.done .quick-what { color: var(--ok); }
 .quick-row .tick { color: var(--ok); font-weight: 700; text-align: center; }
+.quick-note { grid-column: 2 / -1; margin: 0; font-size: 13px; color: var(--quiet); }
 .quick-result { grid-column: 2 / -1; }
 .quick-result:empty { display: none; }
 .quick-result p { margin: 4px 0 0; font-size: 13px; }
