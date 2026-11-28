@@ -48,6 +48,8 @@ $$
 r = \sqrt[3]{1.148} - 1 \approx 4.7\,\%
 $$
 
+<div class="page-break"></div>
+
 ## How a release ships
 
 ```mermaid
@@ -56,8 +58,6 @@ flowchart LR
   B -->|yes| C[Publish]
   B -->|no| A
 ```
-
-<div style="page-break-after: always"></div>
 
 ## Next quarter
 

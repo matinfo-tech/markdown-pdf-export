@@ -6,6 +6,8 @@ All notable changes to `markdown-pdf-export`. The format follows
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-11-28
+
 ### Added
 
 - `doctor` and `doctor --json` report the Markdown PDF Export plugin for Cursor (`plugin` on the Cursor entry, and a note next to Cursor's AI tools), and warn when the plugin and a `markdown-pdf` entry in `~/.cursor/mcp.json` are both there, since Cursor then lists the AI tools twice. `setup cursor` and Studio's **Add to my editor** say when the plugin is installed but still offer the `mcp.json` entry: Cursor keeps its copy of a plugin after uninstalling it, so the copy does not prove the plugin is on.
@@ -393,7 +395,8 @@ MCP server, usable from any editor or AI assistant.
 - First release, as a Zed extension: Markdown to PDF with Chromium, syntax highlighting,
   structured headers and footers, placeholders and date formats.
 
-[Unreleased]: https://github.com/matinfo-tech/markdown-pdf-export/compare/v2.10.2...HEAD
+[Unreleased]: https://github.com/matinfo-tech/markdown-pdf-export/compare/v2.11.0...HEAD
+[2.11.0]: https://github.com/matinfo-tech/markdown-pdf-export/compare/v2.10.2...v2.11.0
 [2.10.2]: https://github.com/matinfo-tech/markdown-pdf-export/compare/v2.10.1...v2.10.2
 [2.10.1]: https://github.com/matinfo-tech/markdown-pdf-export/compare/v2.10.0...v2.10.1
 [2.10.0]: https://github.com/matinfo-tech/markdown-pdf-export/compare/v2.9.1...v2.10.0
