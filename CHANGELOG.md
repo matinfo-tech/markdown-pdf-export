@@ -6,8 +6,6 @@ All notable changes to `markdown-pdf-export`. The format follows
 
 ## [Unreleased]
 
-## [2.11.1] - 2026-11-29
-
 ### Changed
 
 - Studio's **Help** links open the documentation in the browser's language when the site has it: French, German or Spanish (the site is now in all three). Other languages open the English pages. Studio itself stays in English; inside an editor's panel the editor picks the language, as before.
@@ -401,8 +399,7 @@ MCP server, usable from any editor or AI assistant.
 - First release, as a Zed extension: Markdown to PDF with Chromium, syntax highlighting,
   structured headers and footers, placeholders and date formats.
 
-[Unreleased]: https://github.com/matinfo-tech/markdown-pdf-export/compare/v2.11.1...HEAD
-[2.11.1]: https://github.com/matinfo-tech/markdown-pdf-export/compare/v2.11.0...v2.11.1
+[Unreleased]: https://github.com/matinfo-tech/markdown-pdf-export/compare/v2.11.0...HEAD
 [2.11.0]: https://github.com/matinfo-tech/markdown-pdf-export/compare/v2.10.2...v2.11.0
 [2.10.2]: https://github.com/matinfo-tech/markdown-pdf-export/compare/v2.10.1...v2.10.2
 [2.10.1]: https://github.com/matinfo-tech/markdown-pdf-export/compare/v2.10.0...v2.10.1
