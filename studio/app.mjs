@@ -5,11 +5,13 @@ import {
   LOGO,
   MARGINS,
   ZONES,
+  docsLanguageOf,
   draftToSettings,
   emptyDraft,
   lookAccent,
   lookDefaults,
   layoutsIn,
+  localDocsUrl,
   matchLayout,
   renderText,
   settingsToDraft,
@@ -54,6 +56,14 @@ const TOKEN = sessionStorage.getItem("studio-token") ?? "";
 const host = window.studioHost ?? null;
 
 const words = host?.text ?? {};
+
+// Help links open the documentation in the browser's language when the site has it. An editor
+// showing Studio in its own panel picks the language itself, so Studio leaves its links alone.
+const docsIn = host ? "" : docsLanguageOf(navigator.languages?.[0] ?? navigator.language);
+const docs = (url) => localDocsUrl(url, docsIn);
+for (const link of document.querySelectorAll('a[href^="https://markdown-pdf.matinfo.tech/"]')) {
+  link.href = docs(link.href);
+}
 
 /**
  * A text in the editor's language, with `{0}`, `{1}`… replaced by the values
@@ -442,7 +452,7 @@ function syncNotices() {
         } `,
         el("a", {
           class: "help",
-          href: "https://markdown-pdf.matinfo.tech/reference/header-footer",
+          href: docs("https://markdown-pdf.matinfo.tech/reference/header-footer"),
           target: "_blank",
           rel: "noopener noreferrer",
           text: say("Header and footer reference"),

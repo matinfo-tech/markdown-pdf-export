@@ -366,3 +366,34 @@ export function renderText(text, sample = {}) {
   };
   return String(text).replace(/\{(\w+)(?::[^}]*)?\}/g, (all, name) => values[name] ?? all);
 }
+
+// ── documentation links ─────────────────────────────────────────────────────
+
+const DOCS_SITE = "https://markdown-pdf.matinfo.tech";
+
+/**
+ * The languages the documentation site is written in besides English. Each has every English
+ * page at the same path under its own folder (/fr/advanced/styling), with the same section
+ * anchors. lib/__tests__/studio-links.test.mjs keeps this list in step with docs/.
+ */
+export const DOCS_LANGUAGES = ["fr", "de", "es"];
+
+/** Files every language shares, at the same path: the settings schema, images, sample PDFs, logo. */
+const DOCS_SHARED = /^\/(?:(?:schema|img|samples)\/|logo\.png$)/;
+
+/** The documentation's language for a browser language ("fr", "de-CH"…): "fr", or "" for English. */
+export function docsLanguageOf(tag) {
+  const language = String(tag ?? "").toLowerCase().split("-")[0];
+  return DOCS_LANGUAGES.includes(language) ? language : "";
+}
+
+/**
+ * A page of the documentation site in `language` ("fr"; "" keeps English). Section anchors stay;
+ * shared files, pages already in a language and other sites are returned as they are.
+ */
+export function localDocsUrl(url, language) {
+  if (!language || !String(url).startsWith(`${DOCS_SITE}/`)) return url;
+  const rest = url.slice(DOCS_SITE.length);
+  const inLanguage = DOCS_LANGUAGES.some((l) => new RegExp(`^/${l}(?:[/#?]|$)`).test(rest));
+  return inLanguage || DOCS_SHARED.test(rest) ? url : `${DOCS_SITE}/${language}${rest}`;
+}
