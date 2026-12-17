@@ -12,6 +12,8 @@ the command line.
   <img src="https://raw.githubusercontent.com/matinfo-tech/markdown-pdf-export/main/docs/public/img/banner.jpeg" alt="Markdown PDF Export: Markdown to polished PDFs from VS Code, Copilot, Cursor, any MCP client or the command line" width="100%">
 </p>
 
+[![Markdown PDF Export — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-matinfo-tech-markdown-pdf-export?utm_source=badge)
+
 Full documentation: <https://markdown-pdf.matinfo.tech/>
 
 ![Studio: page style, fonts, paper, header and footer on the left, a live preview of the PDF on the right](https://raw.githubusercontent.com/matinfo-tech/markdown-pdf-export/main/docs/public/img/studio.png)
